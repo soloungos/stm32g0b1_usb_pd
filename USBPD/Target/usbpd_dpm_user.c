@@ -35,7 +35,8 @@
 #include "stdio.h"
 #endif /* _TRACE */
 /* USER CODE BEGIN Includes */
-
+#include "string.h"
+#include "stdio.h"
 /* USER CODE END Includes */
 
 /** @addtogroup STM32_USBPD_APPLICATION
@@ -105,7 +106,8 @@
   */
 
 /* USER CODE BEGIN Private_Variables */
-
+extern USBPD_ParamsTypeDef DPM_Params[];
+USBPD_HandleTypeDef DPM_Ports[USBPD_PORT_COUNT];
 /* USER CODE END Private_Variables */
 /**
   * @}
@@ -180,31 +182,31 @@ void USBPD_DPM_UserCableDetection(uint8_t PortNum, USBPD_CAD_EVENT State)
 {
 /* USER CODE BEGIN USBPD_DPM_UserCableDetection */
 DPM_USER_DEBUG_TRACE(PortNum, "ADVICE: update USBPD_DPM_UserCableDetection");
-  // switch(State)
-  // {
-  // case USBPD_CAD_EVENT_ATTACHED:
-  // case USBPD_CAD_EVENT_ATTEMC:
-    // {
-      // if (USBPD_OK != USBPD_PWR_IF_VBUSEnable(PortNum))
-      // {
-        // /* Should not occur */
-        // HAL_Delay(6000);
-        // NVIC_SystemReset();
-      // }
-      // break;
-    // }
-  // case USBPD_CAD_EVENT_DETACHED :
-  // case USBPD_CAD_EVENT_EMC :
-  // default :
-    // {
-      // if (USBPD_OK != USBPD_PWR_IF_VBUSDisable(PortNum))
-      // {
-        // /* Should not occur */
-        // while(1);
-      // }
-      // break;
-    // }
-  // }
+   switch(State)
+   {
+   case USBPD_CAD_EVENT_ATTACHED:
+   case USBPD_CAD_EVENT_ATTEMC:
+     {
+       if (USBPD_OK != USBPD_PWR_IF_VBUSEnable(PortNum))
+       {
+         /* Should not occur */
+         HAL_Delay(6000);
+         NVIC_SystemReset();
+       }
+       break;
+     }
+   case USBPD_CAD_EVENT_DETACHED :
+   case USBPD_CAD_EVENT_EMC :
+   default :
+     {
+       if (USBPD_OK != USBPD_PWR_IF_VBUSDisable(PortNum))
+       {
+         /* Should not occur */
+         while(1);
+       }
+       break;
+     }
+   }
 /* USER CODE END USBPD_DPM_UserCableDetection */
 }
 
@@ -249,8 +251,6 @@ void USBPD_DPM_Notification(uint8_t PortNum, USBPD_NotifyEventValue_TypeDef Even
 //      break;
 //    case USBPD_NOTIFY_POWER_SWAP_TO_SNK_DONE:
 //      break;
-//    case USBPD_NOTIFY_STATE_SNK_READY:
-//      break;
 //    case USBPD_NOTIFY_HARDRESET_RX:
 //    case USBPD_NOTIFY_HARDRESET_TX:
 //      break;
@@ -272,6 +272,10 @@ void USBPD_DPM_Notification(uint8_t PortNum, USBPD_NotifyEventValue_TypeDef Even
 //      break;
 //    case USBPD_NOTIFY_DATAROLESWAP_UFP :
 //      break;
+    case USBPD_NOTIFY_STATE_SRC_READY:
+      __NOP();
+      break;
+
     default:
       DPM_USER_DEBUG_TRACE(PortNum, "ADVICE: USBPD_DPM_Notification:%d", EventVal);
       break;
@@ -306,18 +310,6 @@ USBPD_StatusTypeDef USBPD_DPM_SetupNewPower(uint8_t PortNum)
 }
 
 /**
-  * @brief  Evaluate the swap request from PE.
-  * @param  PortNum The current port number
-  * @retval USBPD_ACCEPT, USBPD_WAIT, USBPD_REJECT
-  */
-USBPD_StatusTypeDef USBPD_DPM_EvaluatePowerRoleSwap(uint8_t PortNum)
-{
-/* USER CODE BEGIN USBPD_DPM_EvaluatePowerRoleSwap */
-  return USBPD_ACCEPT;
-/* USER CODE END USBPD_DPM_EvaluatePowerRoleSwap */
-}
-
-/**
   * @brief  DPM callback to allow PE to retrieve information from DPM/PWR_IF.
   * @param  PortNum Port number
   * @param  DataId  Type of data to be updated in DPM based on @ref USBPD_CORE_DataInfoType_TypeDef
@@ -329,33 +321,20 @@ void USBPD_DPM_GetDataInfo(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef Data
 {
 /* USER CODE BEGIN USBPD_DPM_GetDataInfo */
   /* Check type of information targeted by request */
-  switch(DataId)
+  switch (DataId)
   {
-//  case USBPD_CORE_DATATYPE_SNK_PDO:           /*!< Handling of port Sink PDO, requested by get sink capa*/
-    // break;
-//  case USBPD_CORE_EXTENDED_CAPA:              /*!< Source Extended capability message content          */
-    // break;
-//  case USBPD_CORE_DATATYPE_REQ_VOLTAGE:       /*!< Get voltage value requested for BIST tests, expect 5V*/
-//    *Size = 4;
-//    (void)memcpy((uint8_t *)Ptr, (uint8_t *)&DPM_Ports[PortNum].DPM_RequestedVoltage, *Size);
-    // break;
-//  case USBPD_CORE_DATATYPE_SRC_PDO:           /*!< Handling of port Source PDO                         */
-    // break;
-//  case USBPD_CORE_PPS_STATUS:                 /*!< PPS Status message content                          */
-    // break;
-//  case USBPD_CORE_SNK_EXTENDED_CAPA:          /*!< Retrieve of Sink Extended capability message content*/
-    // break;
-//  case USBPD_CORE_INFO_STATUS:                /*!< Information status message content                  */
-    // break;
-//  case USBPD_CORE_MANUFACTURER_INFO:          /*!< Retrieve of Manufacturer info message content       */
-    // break;
-//  case USBPD_CORE_BATTERY_STATUS:             /*!< Retrieve of Battery status message content          */
-    // break;
-//  case USBPD_CORE_BATTERY_CAPABILITY:         /*!< Retrieve of Battery capability message content      */
-    // break;
-  default:
-    DPM_USER_DEBUG_TRACE(PortNum, "ADVICE: update USBPD_DPM_GetDataInfo:%d", DataId);
+    /* Case Port Source PDO Data information :
+    Case Port SINK PDO Data information :
+    Call PWR_IF PDO reading request.
+    */
+  case USBPD_CORE_DATATYPE_SRC_PDO :
+  case USBPD_CORE_DATATYPE_SNK_PDO :
+    USBPD_PWR_IF_GetPortPDOs(PortNum, DataId, Ptr, Size);
+    *Size *= 4;
     break;
+
+  default :
+    *Size = 0;
   }
 /* USER CODE END USBPD_DPM_GetDataInfo */
 }
@@ -380,12 +359,12 @@ void USBPD_DPM_SetDataInfo(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef Data
     // break;
 //  case USBPD_CORE_DATATYPE_RCV_SNK_PDO:       /*!< Storage of Received Sink PDO values          */
     // break;
-  // case USBPD_CORE_DATATYPE_RCV_REQ_PDO :     /*!< Storage of Received Sink Request PDO value   */
-    // if (Size == 4)
-    // {
-      // memcpy((uint8_t *)&DPM_Ports[PortNum].DPM_RcvRequestDOMsg,  Ptr, 4);
-    // }
-    // break;
+   case USBPD_CORE_DATATYPE_RCV_REQ_PDO :     /*!< Storage of Received Sink Request PDO value   */
+     if (Size == 4)
+     {
+       memcpy((uint8_t *)&DPM_Ports[PortNum].DPM_RcvRequestDOMsg,  Ptr, 4);
+     }
+     break;
 //  case USBPD_CORE_EXTENDED_CAPA:              /*!< Source Extended capability message content   */
     // break;
 //  case USBPD_CORE_PPS_STATUS:                 /*!< PPS Status message content                   */
@@ -419,45 +398,38 @@ void USBPD_DPM_SetDataInfo(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef Data
 USBPD_StatusTypeDef USBPD_DPM_EvaluateRequest(uint8_t PortNum, USBPD_CORE_PDO_Type_TypeDef *PtrPowerObject)
 {
 /* USER CODE BEGIN USBPD_DPM_EvaluateRequest */
-  /*
-    Set power data object to initialize value.
-    This parameter is used by the stack to start or not tPPSTimeout
-    (in case of USBPD_CORE_PDO_TYPE_APDO, stack will wait for periodic request
-    from the port partner in PPS mode).
-  */
-  *PtrPowerObject = USBPD_CORE_PDO_TYPE_FIXED;
+  USBPD_StatusTypeDef _retr = USBPD_REJECT;
+  USBPD_PDO_TypeDef pdo;
+  USBPD_SNKRDO_TypeDef rdo;
 
-  DPM_USER_DEBUG_TRACE(PortNum, "ADVICE: update USBPD_DPM_EvaluateRequest");
-  return USBPD_REJECT;
+  /* read the request value received */
+  rdo.d32 = DPM_Ports[PortNum].DPM_RcvRequestDOMsg;
+
+  /* Search PDO in Port Source PDO list, that corresponds to Position provided in Request RDO */
+  if (USBPD_PWR_IF_SearchRequestedPDO(PortNum,  rdo.GenericRDO.ObjectPosition, &pdo.d32) == USBPD_OK)
+  {
+
+    /* Evaluate the request */
+    if(pdo.GenericPDO.PowerObject == USBPD_CORE_PDO_TYPE_FIXED)
+    {
+      if((rdo.FixedVariableRDO.OperatingCurrentIn10mAunits > pdo.SRCFixedPDO.MaxCurrentIn10mAunits)
+         || (rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits > pdo.SRCFixedPDO.MaxCurrentIn10mAunits))
+      {
+        /* Sink requests too much maximum operating current */
+        /* USBPD_DPM_EvaluateRequest: Sink requests too much maximum operating current */
+        _retr =  USBPD_REJECT;
+      }
+      else
+      {
+        /* Save the power object */
+        *PtrPowerObject = pdo.GenericPDO.PowerObject;
+         _retr = USBPD_ACCEPT;
+      }
+    }
+  }
+
+  return _retr;
 /* USER CODE END USBPD_DPM_EvaluateRequest */
-}
-
-/**
-  * @brief  Evaluate received Capabilities Message from Source port and prepare the request message
-  * @param  PortNum         Port number
-  * @param  PtrRequestData  Pointer on selected request data object
-  * @param  PtrPowerObjectType  Pointer on the power data object
-  * @retval None
-  */
-void USBPD_DPM_SNK_EvaluateCapabilities(uint8_t PortNum, uint32_t *PtrRequestData, USBPD_CORE_PDO_Type_TypeDef *PtrPowerObjectType)
-{
-/* USER CODE BEGIN USBPD_DPM_SNK_EvaluateCapabilities */
-  DPM_USER_DEBUG_TRACE(PortNum, "ADVICE: update USBPD_DPM_SNK_EvaluateCapabilities");
-/* USER CODE END USBPD_DPM_SNK_EvaluateCapabilities */
-}
-
-/**
-  * @brief  Power role swap status update
-  * @param  PortNum Port number
-  * @param  CurrentRole the current role
-  * @param  Status status on power role swap event
-  * @retval None
-  */
-void USBPD_DPM_PowerRoleSwap(uint8_t PortNum, USBPD_PortPowerRole_TypeDef CurrentRole, USBPD_PRS_Status_TypeDef Status)
-{
-/* USER CODE BEGIN USBPD_DPM_PowerRoleSwap */
-  DPM_USER_DEBUG_TRACE(PortNum, "ADVICE: update USBPD_DPM_PowerRoleSwap");
-/* USER CODE END USBPD_DPM_PowerRoleSwap */
 }
 
 /**
@@ -690,9 +662,8 @@ USBPD_StatusTypeDef USBPD_DPM_RequestDataRoleSwap(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestPowerRoleSwap(uint8_t PortNum)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_PR_SWAP, USBPD_SOPTYPE_SOP);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "PRS not accepted by the stack");
-  return _status;
+  DPM_USER_ERROR_TRACE(PortNum, USBPD_ERROR, "PRS not accepted by the stack");
+  return USBPD_ERROR;
 }
 
 /**
@@ -892,9 +863,8 @@ USBPD_StatusTypeDef USBPD_DPM_RequestGetSourceCapabilityExt(uint8_t PortNum)
   */
 USBPD_StatusTypeDef USBPD_DPM_RequestGetSinkCapabilityExt(uint8_t PortNum)
 {
-  USBPD_StatusTypeDef _status = USBPD_PE_Request_CtrlMessage(PortNum, USBPD_CONTROLMSG_GET_SNK_CAPEXT, USBPD_SOPTYPE_SOP);
-  DPM_USER_ERROR_TRACE(PortNum, _status, "GET_SINK_CAPA_EXT not accepted by the stack");
-  return _status;
+  DPM_USER_ERROR_TRACE(PortNum, USBPD_ERROR, "GET_SINK_CAPA_EXT not accepted by the stack");
+  return USBPD_ERROR;
 }
 
 /**

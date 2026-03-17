@@ -696,10 +696,8 @@ __weak int32_t BSP_USBPD_PWR_VBUSDeInit(uint32_t Instance)
   {
     ret = BSP_ERROR_WRONG_PARAM;
   }
-  /* !!!
-      BSP_PWR_VBUSDeInit is obsolete. You may need to move your user code
-      inside this function
-   !!! */
+  ret = BSP_ERROR_NONE;
+
   PWR_DEBUG_TRACE(Instance, "ADVICE: Update BSP_USBPD_PWR_VBUSDeInit");
   return ret;
   /* USER CODE END BSP_USBPD_PWR_VBUSDeInit */
@@ -725,7 +723,7 @@ __weak int32_t BSP_USBPD_PWR_VBUSOn(uint32_t Instance)
   }
   else
   {
-    ret = BSP_ERROR_FEATURE_NOT_SUPPORTED;
+    ret = BSP_ERROR_NONE;
     /* !!!
         BSP_PWR_VBUSOn is obsolete. You may need to move your user code
         inside this function
@@ -756,7 +754,7 @@ __weak int32_t BSP_USBPD_PWR_VBUSOff(uint32_t Instance)
   }
   else
   {
-    ret = BSP_ERROR_FEATURE_NOT_SUPPORTED;
+    ret = BSP_ERROR_NONE;
     /* !!!
         BSP_PWR_VBUSOff is obsolete. You may need to move your user code
         inside this function
@@ -795,6 +793,17 @@ __weak int32_t BSP_USBPD_PWR_VBUSSetVoltage_Fixed(uint32_t Instance,
       BSP_PWR_VBUSSetVoltage_Fixed is obsolete. You may need to move your user code
       inside this function
    !!! */
+  switch(VbusTargetInmv)
+  {
+    case 5000:
+      break;
+
+    case 20000:
+      break;
+
+    default:
+      break;
+  }
   PWR_DEBUG_TRACE(Instance, "ADVICE: Update BSP_USBPD_PWR_VBUSSetVoltage_Fixed");
   return ret;
   /* USER CODE END BSP_USBPD_PWR_VBUSSetVoltage_Fixed */

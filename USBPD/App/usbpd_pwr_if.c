@@ -127,14 +127,24 @@ USBPD_StatusTypeDef USBPD_PWR_IF_Init(void)
 USBPD_StatusTypeDef USBPD_PWR_IF_SetProfile(uint8_t PortNum)
 {
 /* USER CODE BEGIN USBPD_PWR_IF_SetProfile */
-  USBPD_StatusTypeDef      _status = USBPD_ERROR;
-  PWR_IF_DEBUG_TRACE(PortNum, "ADVICE: update USBPD_PWR_IF_SetProfile");
-/*   if (BSP_ERROR_NONE == BSP_USBPD_PWR_VBUSSetVoltage_Fixed(PortNum, 5000, 3000, 3000))
+  USBPD_StatusTypeDef      _ret = USBPD_ERROR;
+  USBPD_PDO_TypeDef        _pdo;
+  USBPD_SNKRDO_TypeDef     _rdo;
+
+  _rdo.d32 = DPM_Ports[PortNum].DPM_RcvRequestDOMsg;
+  if (0 == PortNum)
+    _pdo.d32 = PORT0_PDO_ListSRC[0];
+  else
+    _pdo.d32 = PORT0_PDO_ListSRC[0];
+
+  if(PWR_OK == BSP_USBPD_PWR_VBUSSetVoltage_Fixed(PortNum, _pdo.SRCFixedPDO.VoltageIn50mVunits * 50,
+                                                     (_rdo.FixedVariableRDO.OperatingCurrentIn10mAunits * 10),
+                                                     (_rdo.FixedVariableRDO.MaxOperatingCurrent10mAunits * 10)))
   {
-     _status = USBPD_OK;
+     _ret = USBPD_OK;
   }
- */
-   return _status;
+
+  return _ret;
 /* USER CODE END USBPD_PWR_IF_SetProfile */
 }
 
@@ -267,11 +277,6 @@ void USBPD_PWR_IF_GetPortPDOs(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef D
       *Size = PORT0_NB_SOURCEPDO;
       memcpy(Ptr,PORT0_PDO_ListSRC, sizeof(uint32_t) * PORT0_NB_SOURCEPDO);
     }
-    else
-    {
-      *Size = PORT0_NB_SINKPDO;
-      memcpy(Ptr,PORT0_PDO_ListSNK, sizeof(uint32_t) * PORT0_NB_SINKPDO);
-    }
 /* USER CODE BEGIN USBPD_PWR_IF_GetPortPDOs */
 
 /* USER CODE END USBPD_PWR_IF_GetPortPDOs */
@@ -289,6 +294,13 @@ void USBPD_PWR_IF_GetPortPDOs(uint8_t PortNum, USBPD_CORE_DataInfoType_TypeDef D
 USBPD_StatusTypeDef USBPD_PWR_IF_SearchRequestedPDO(uint8_t PortNum, uint32_t RdoPosition, uint32_t *Pdo)
 {
 /* USER CODE BEGIN USBPD_PWR_IF_SearchRequestedPDO */
+  if(1 == RdoPosition)
+  {
+    *Pdo = PORT0_PDO_ListSRC[0];
+
+    return USBPD_OK;
+  }
+
   return USBPD_FAIL;
 /* USER CODE END USBPD_PWR_IF_SearchRequestedPDO */
 }

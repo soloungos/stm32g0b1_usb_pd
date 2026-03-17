@@ -111,14 +111,14 @@ USBPD_StatusTypeDef USBPD_DPM_InitCore(void)
   {
     USBPD_DPM_SetupNewPower,
     USBPD_DPM_HardReset,
-    USBPD_DPM_EvaluatePowerRoleSwap,
+    NULL,
     USBPD_DPM_Notification,
     USBPD_DPM_ExtendedMessageReceived,
     USBPD_DPM_GetDataInfo,
     USBPD_DPM_SetDataInfo,
     USBPD_DPM_EvaluateRequest,
-    USBPD_DPM_SNK_EvaluateCapabilities,
-    USBPD_DPM_PowerRoleSwap,
+    NULL,
+    NULL,
     USBPD_PE_TaskWakeUp,
 #if defined(_VCONN_SUPPORT)
     USBPD_DPM_EvaluateVconnSwap,
@@ -266,7 +266,7 @@ void USBPD_PE_Task_P0(void)
 {
   UTIL_TIMER_Stop(&TimerPE0);
   uint32_t _timing =
-    USBPD_PE_StateMachine_DRP(USBPD_PORT_0);
+    USBPD_PE_StateMachine_SRC(USBPD_PORT_0);
   if (_timing != 0xFFFFFFFF)
   {
     UTIL_TIMER_SetPeriod(&TimerPE0, _timing);
@@ -282,7 +282,7 @@ void USBPD_PE_Task_P1(void)
 {
   UTIL_TIMER_Stop(&TimerPE1);
   uint32_t _timing =
-    USBPD_PE_StateMachine_DRP(USBPD_PORT_1);
+    USBPD_PE_StateMachine_SRC(USBPD_PORT_1);
   if (_timing != 0xFFFFFFFF)
   {
     UTIL_TIMER_SetPeriod(&TimerPE1, _timing);
@@ -340,7 +340,7 @@ void USBPD_DPM_Run(void)
       if ((HAL_GetTick() - DPM_Sleep_start[port]) >= DPM_Sleep_time[port])
       {
         DPM_Sleep_time[port] =
-          USBPD_PE_StateMachine_DRP(port);
+          USBPD_PE_StateMachine_SRC(port);
         DPM_Sleep_start[port] = HAL_GetTick();
       }
     }
