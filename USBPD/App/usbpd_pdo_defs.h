@@ -37,7 +37,7 @@
 #define PORT0_NB_SINKPDO           0U   /* Number of Sink PDOs (applicable for port 0)     */
 /* USER CODE BEGIN Define */
 #else
-#define PORT0_NB_SOURCEPDO         2U   /* Number of Source PDOs (applicable for port 0)   */
+#define PORT0_NB_SOURCEPDO         3U   /* Number of Source PDOs (applicable for port 0)   */
 #define PORT0_NB_SINKPDO           0U   /* Number of Sink PDOs (applicable for port 0)     */
 #endif
 /* USER CODE END Define */
@@ -86,7 +86,7 @@ uint32_t PORT0_PDO_ListSRC[USBPD_MAX_NB_PDO] =
     USBPD_PDO_TYPE_FIXED                 | /* Fixed supply PDO            */
 
     USBPD_PDO_SRC_FIXED_SET_VOLTAGE(5000U)         | /* Voltage in mV               */
-    USBPD_PDO_SRC_FIXED_SET_MAX_CURRENT(5000U)     | /* Max current in mA           */
+    USBPD_PDO_SRC_FIXED_SET_MAX_CURRENT(3000U)     | /* Max current in mA           */
     USBPD_PDO_SRC_FIXED_PEAKCURRENT_EQUAL          | /* Peak Current info           */
 
     /* Common definitions applicable to all PDOs, defined only in PDO 1 */
@@ -101,11 +101,18 @@ uint32_t PORT0_PDO_ListSRC[USBPD_MAX_NB_PDO] =
   (
     USBPD_PDO_TYPE_FIXED                        | /* Fixed supply                */
 
-    USBPD_PDO_SRC_FIXED_SET_VOLTAGE(20000U)         | /* Voltage in mV               */
-    USBPD_PDO_SRC_FIXED_SET_MAX_CURRENT(1500U)     | /* Max current in mA           */
+    USBPD_PDO_SRC_FIXED_SET_VOLTAGE(5000U)         | /* Voltage in mV               */
+    USBPD_PDO_SRC_FIXED_SET_MAX_CURRENT(5000U)     | /* Max current in mA           */
     USBPD_PDO_SRC_FIXED_PEAKCURRENT_EQUAL            /* Peak Current info           */
   ),
-  /* PDO 3 */ (0x00000000U),
+  /* PDO 3 */
+  (
+    USBPD_PDO_TYPE_FIXED                        | /* Fixed supply                */
+
+    USBPD_PDO_SRC_FIXED_SET_VOLTAGE(9000U)         | /* Voltage in mV               */
+    USBPD_PDO_SRC_FIXED_SET_MAX_CURRENT(1000U)     | /* Max current in mA           */
+    USBPD_PDO_SRC_FIXED_PEAKCURRENT_EQUAL            /* Peak Current info           */
+  ),
   /* PDO 4 */ (0x00000000U),
   /* PDO 5 */ (0x00000000U),
   /* PDO 6 */ (0x00000000U),
